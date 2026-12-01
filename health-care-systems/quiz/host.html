@@ -131,7 +131,13 @@ function music(mode) {
 }
 function stopMusic() { clearInterval(AU.loop); AU.loop = null; }
 // 中場靜音：把總音量歸零，按「開始第二堂」時自動恢復
-function setMute(m) { AU.muted = m; if (AU.master) AU.master.gain.value = m ? 0 : .5; if (st.phase === 'break') render(); }
+function setMute(m) {
+  AU.muted = m; if (AU.master) AU.master.gain.value = m ? 0 : .5;
+  const b = document.getElementById('mutebtn'); if (b) b.textContent = muteLabel();
+  if (st.phase === 'break') render();
+}
+// 題目穿插在課堂中時：公布答案或排行榜後按靜音回簡報，按「下一題」時自動恢復音效
+const muteLabel = () => AU.muted ? '🔊 開啟音效' : '🔇 靜音';
 const sfx = {
   tick(hi) { AU.ctx && tone(hi ? 1320 : 880, AU.ctx.currentTime, .08, 'square', .12); },
   gong() { if (!AU.ctx) return; const t = AU.ctx.currentTime; tone(98, t, 2.2, 'sine', .7); tone(196, t, 1.5, 'triangle', .25); noise(t, .4, .2, 1500); },
@@ -213,6 +219,7 @@ const nick = u => (players[u] && players[u].nick) || '（已離開）';
 const playUrl = () => new URL(CFG.playUrl, location.href).href.split('?')[0] + '?r=' + room;
 function bar(right) {
   return `<div class="top"><b style="color:var(--ac)">房間 ${room}</b><span>${nPlayers()} 人</span><span class="sp"></span>${right || ''}
+  <button class="btn ghost small" id="mutebtn" onclick="setMute(!AU.muted)">${muteLabel()}</button>
   <button class="btn ghost small" onclick="exportCSV()">匯出成績</button></div>`;
 }
 
