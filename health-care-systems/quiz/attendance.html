@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>搶答遊戲出席比對</title>
+<meta name="robots" content="noindex">
+<style>
+body{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;margin:0;background:#f4f6f8;color:#16283c}
+main{max-width:1100px;margin:0 auto;padding:28px}
+h1{font-size:26px;margin:0 0 6px}p.sub{color:#5b6b7b;margin:0 0 18px;line-height:1.7}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.drop{border:2px dashed #9fb3c0;border-radius:10px;background:#fff;padding:26px 18px;text-align:center;font-size:16px;line-height:1.8;color:#5b6b7b;cursor:pointer}
+.drop.on{border-color:#0e6a63;background:#eef7f5}.drop.done{border-style:solid;border-color:#0e6a63}
+.warn{background:#fdf4f3;border-left:5px solid #c0392b;padding:10px 14px;margin:14px 0;line-height:1.7}
+.stats{display:flex;gap:12px;margin:18px 0;flex-wrap:wrap}.stat{flex:1;min-width:150px;background:#fff;border-radius:8px;padding:14px 16px;border:1px solid #dde4ea}
+.sv{font-size:30px;font-weight:700;color:#0e6a63}.stat.bad .sv{color:#c0392b}.sl{color:#5b6b7b;font-size:14px}
+section{background:#fff;border:1px solid #dde4ea;border-radius:8px;padding:16px 18px;margin:14px 0}
+h2{font-size:19px;margin:0 0 10px}table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border-bottom:1px solid #e6ebef;padding:7px 10px;text-align:left}th{background:#eef3f5;font-size:14px}
+button{font:inherit;padding:8px 18px;border:none;border-radius:6px;background:#0e6a63;color:#fff;cursor:pointer}
+.none{color:#5b6b7b}
+.help{background:#fff;border:1px solid #dde4ea;border-radius:8px;padding:14px 20px;margin:18px 0;line-height:1.9;font-size:16px}
+.help summary{font-weight:700;font-size:18px;cursor:pointer}
+.help li{margin:4px 0}.help code{background:#eef3f5;padding:1px 6px;border-radius:4px;font-size:15px}.help p{color:#5b6b7b}
+</style></head><body><main>
+<h1>搶答遊戲出席比對</h1>
+<p class="sub">每次使用都要選兩種檔案：① 投影端「匯出成績」下載的成績檔；② 學生名單檔（可同時選 A、B 兩班，會自動判斷班級）。<br>
+比對全在這台電腦的瀏覽器內完成，檔案不會上傳，關閉分頁後也不會留下任何資料。出席規則：已開題之堂次各至少作答 1 題。結果含學生姓名，<b>請勿投影</b>。</p>
+<div class="two">
+<div class="drop" id="d1"><b>① 成績檔</b><br>搶答成績_房間代碼_日期.csv<br><span id="s1" class="none">點一下選檔，或把檔案拖到這裡</span><input type="file" id="f1" accept=".csv" hidden></div>
+<div class="drop" id="d2"><b>② 名單檔</b><br>學生名單_A班.csv、學生名單_B班.csv（須有「學號」「姓名」欄）<br><span id="s2" class="none">點一下選檔（可多選），或把檔案拖到這裡</span><input type="file" id="f2" accept=".csv" multiple hidden></div>
+</div>
+<div id="out"></div>
+<details open class="help"><summary>使用說明</summary>
+<ol>
+<li><b>下課前匯出成績</b>：在搶答遊戲投影端按右上角「匯出成績」，瀏覽器會下載 <code>搶答成績_房間代碼_日期.csv</code>，通常存在「下載項目」資料夾。A 班匯出後再建 B 班的房間。</li>
+<li><b>選成績檔</b>：在上方左邊「① 成績檔」的框內點一下，選剛才下載的成績檔，按「打開」。也可以從 Finder 把檔案拉進框內。</li>
+<li><b>選名單檔</b>：在右邊「② 名單檔」的框內點一下，選 <code>學生名單_A班.csv</code> 與 <code>學生名單_B班.csv</code>（按住 ⌘ 可一次選兩個）。<br>位置：桌面 → FLUX-素材庫 → 健康照護體系備課_學生資料。兩班都選時會依學號自動判斷這份成績是哪一班。</li>
+<li><b>看結果</b>：兩種檔案都選好後，框的下方會出現四張表：
+  <ul><li>缺席：名單上有，但沒有加入遊戲的學生</li>
+  <li>未達出席：有加入，但第一堂或第二堂沒有作答</li>
+  <li>學號不在名單：可能是學號打錯，或別班的學生</li>
+  <li>同一學號多支手機：作答題數已合併計算</li></ul></li>
+<li><b>留存</b>：按最下方「下載全班出席表（CSV）」，可存成一份全班的出席紀錄。</li>
+<li><b>換一班</b>：重新選成績檔即可，名單檔在關閉分頁前不必重選。</li>
+</ol>
+<p>注意事項：結果含學生姓名，請勿投影。本頁不會上傳或儲存任何檔案，關閉分頁後資料即消失，下次使用要重新選兩種檔案。<br>
+名單檔格式：CSV，第一列須有「學號」「姓名」欄；檔名含「A班」「B班」時以檔名為班級名稱。</p>
+</details>
+</main><script>
+let ROSTER = {};
+function parseCSV(txt){const rows=[];let row=[],cell='',q=false;txt=txt.replace(/^﻿/,'');
+ for(let i=0;i<txt.length;i++){const c=txt[i];
+  if(q){if(c==='"'){if(txt[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}
+  else cell+=c}
+ if(cell||row.length){row.push(cell);rows.push(row)}return rows.filter(r=>r.some(x=>x!==''))}
+function analyze(txt,roster){
+ const rows=parseCSV(txt),head=rows[0],ix=n=>head.indexOf(n);
+ const iSid=ix('學號'),iNick=ix('暱稱'),iTot=ix('總分'),i1=ix('第一堂作答題數'),i2=ix('第二堂作答題數');
+ if(iSid<0)throw new Error('這不是搶答遊戲匯出的成績檔（找不到「學號」欄）');
+ const ansCols=head.map((h,i)=>/^第\d+題作答$/.test(h)?i:-1).filter(i=>i>=0);
+ const hasRounds=i1>=0&&i2>=0, by={};
+ rows.slice(1).forEach(r=>{const sid=(r[iSid]||'').trim().toUpperCase();if(!sid)return;
+  const o=by[sid]||(by[sid]={sid,nicks:[],total:0,a1:0,a2:0,any:0,devices:0});
+  o.devices++;if(r[iNick])o.nicks.push(r[iNick]);o.total+=+r[iTot]||0;
+  if(hasRounds){o.a1+=+r[i1]||0;o.a2+=+r[i2]||0}
+  o.any+=ansCols.filter(i=>r[i]).length});
+ const all=Object.values(by);
+ const open1=hasRounds?all.some(o=>o.a1>0):null,open2=hasRounds?all.some(o=>o.a2>0):null;
+ const present=o=>hasRounds?((!open1||o.a1>0)&&(!open2||o.a2>0)&&(open1||open2)):o.any>0;
+ let cls=null,best=-1;Object.keys(roster).forEach(c=>{const n=roster[c].filter(([s])=>by[s]).length;if(n>best){best=n;cls=c}});
+ const list=roster[cls],inRoster=new Set(list.map(x=>x[0]));
+ const res={cls,hasRounds,open1,open2,n:list.length,ok:[],absent:[],partial:[],unknown:[],dup:[]};
+ list.forEach(([sid,name])=>{const o=by[sid];
+  if(!o)res.absent.push({sid,name});
+  else if(present(o))res.ok.push({sid,name,...o});
+  else res.partial.push({sid,name,...o})});
+ all.forEach(o=>{if(!inRoster.has(o.sid))res.unknown.push(o);if(o.devices>1)res.dup.push(o)});
+ return res}
+if(typeof document!=='undefined'){
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const tbl=(hd,rs)=>rs.length?'<table><tr>'+hd.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rs.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>':'<div class="none">無</div>';
+ let last=null,fname='';
+ function show(txt){try{const r=last=analyze(txt,ROSTER);
+   const rd=r.hasRounds?('已開題堂次：'+[r.open1?'第一堂':'',r.open2?'第二堂':''].filter(Boolean).join('、')||'無'):'此檔為舊版匯出，沒有分堂欄位，改以「任一題有作答」判定出席';
+   out.innerHTML=`<div class="stats"><div class="stat"><div class="sv">${r.cls} 班</div><div class="sl">依學號自動判斷；名單 ${r.n} 人</div></div>
+   <div class="stat"><div class="sv">${r.ok.length}</div><div class="sl">出席</div></div>
+   <div class="stat bad"><div class="sv">${r.absent.length}</div><div class="sl">缺席（未加入遊戲）</div></div>
+   <div class="stat bad"><div class="sv">${r.partial.length}</div><div class="sl">未達出席（有加入但某堂未作答）</div></div></div>
+   <p class="sub">${esc(fname)}　｜　${rd}</p>
+   <section><h2>缺席（未加入遊戲）${r.absent.length} 人</h2>${tbl(['學號','姓名'],r.absent.map(x=>[x.sid,x.name]))}</section>
+   <section><h2>未達出席 ${r.partial.length} 人</h2>${tbl(['學號','姓名','暱稱','第一堂作答題數','第二堂作答題數'],r.partial.map(x=>[x.sid,x.name,x.nicks.join('／'),r.hasRounds?x.a1:'',r.hasRounds?x.a2:'']))}</section>
+   <section><h2>學號不在 ${r.cls} 班名單 ${r.unknown.length} 筆</h2>${tbl(['學號','暱稱','總分'],r.unknown.map(x=>[x.sid,x.nicks.join('／'),x.total]))}</section>
+   <section><h2>同一學號多支手機 ${r.dup.length} 筆（作答題數已合併計算）</h2>${tbl(['學號','暱稱','手機數'],r.dup.map(x=>[x.sid,x.nicks.join('／'),x.devices]))}</section>
+   <section><button id="dl">下載全班出席表（CSV）</button></section>`;
+   document.getElementById('dl').onclick=()=>{const L=[['學號','姓名','出席','第一堂作答題數','第二堂作答題數','總分','暱稱']];
+    r.ok.forEach(x=>L.push([x.sid,x.name,'是',r.hasRounds?x.a1:'',r.hasRounds?x.a2:'',x.total,x.nicks.join('／')]));
+    r.partial.forEach(x=>L.push([x.sid,x.name,'否（未達）',r.hasRounds?x.a1:'',r.hasRounds?x.a2:'',x.total,x.nicks.join('／')]));
+    r.absent.forEach(x=>L.push([x.sid,x.name,'否（未加入）','','','','']));
+    L.splice(1,L.length-1,...L.slice(1).sort((a,b)=>a[0].localeCompare(b[0])));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.map(l=>l.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));
+    a.download='出席表_'+r.cls+'班_'+fname.replace(/\.csv$/i,'')+'.csv';a.click()};
+  }catch(e){out.innerHTML='<div class="warn">'+esc(e.message)+'</div>'}}
+ // 名單檔：每個檔一班；班級名稱取「班級」欄第一筆，沒有則取檔名
+ function toRoster(name,txt){const rows=parseCSV(txt),h=rows[0]||[],iS=h.indexOf('學號'),iN=h.indexOf('姓名'),iC=h.indexOf('班級');
+  if(iS<0||iN<0)throw new Error('名單檔「'+name+'」找不到「學號」或「姓名」欄');
+  const list=rows.slice(1).filter(r=>(r[iS]||'').trim()).map(r=>[r[iS].trim().toUpperCase(),(r[iN]||'').trim()]);
+  const m=/([A-Za-z])\s*班/.exec(name);
+  const cls=m?m[1].toUpperCase():((iC>=0&&rows[1]&&rows[1][iC])||name.replace(/\.csv$/i,''));
+  return [cls,list]}
+ let scoreTxt=null;
+ const out=document.getElementById('out'),msg=(id,t)=>document.getElementById(id).textContent=t;
+ function run(){if(scoreTxt&&Object.keys(ROSTER).length)show(scoreTxt)}
+ async function loadScore(file){fname=file.name;scoreTxt=await file.text();msg('s1','已選：'+file.name);document.getElementById('d1').classList.add('done');run()}
+ async function loadRoster(files){try{ROSTER={};for(const f of files){const [c,l]=toRoster(f.name,await f.text());ROSTER[c]=l}
+   msg('s2','已選：'+Object.entries(ROSTER).map(([c,l])=>c+' 班 '+l.length+' 人').join('、'));document.getElementById('d2').classList.add('done');run()}
+  catch(e){out.innerHTML='<div class="warn">'+esc(e.message)+'</div>'}}
+ [['d1','f1',fs=>fs[0]&&loadScore(fs[0])],['d2','f2',fs=>fs.length&&loadRoster([...fs])]].forEach(([d,f,fn])=>{
+  const D=document.getElementById(d),F=document.getElementById(f);
+  D.onclick=()=>F.click();F.onchange=()=>fn(F.files);
+  D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
+  D.ondrop=e=>{e.preventDefault();D.classList.remove('on');fn(e.dataTransfer.files)}});
+}
+</script></body></html>
