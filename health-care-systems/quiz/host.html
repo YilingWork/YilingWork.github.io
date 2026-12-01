@@ -363,11 +363,16 @@ async function buildCSV() {
   const I = ids.val() || {}, RS = res.val() || {};
   const qks = Q.map((_, i) => 'q' + i);
   const sidCount = {}; Object.values(I).forEach(v => sidCount[v.sid] = (sidCount[v.sid] || 0) + 1);
-  const head = ['學號', '暱稱', '總分', '答對題數', '名次', '學號重複', ...qks.flatMap((k, i) => [`第${i + 1}題作答`, `第${i + 1}題得分`])];
+  // 出席：已開過題的堂次（該堂至少一題有作答紀錄）各至少作答 1 題；某堂完全沒開題則不要求該堂
+  const nAns = (u, rd) => Q.filter((q, i) => q.round === rd && (RS[qks[i]] || {})[u]).length;
+  const opened = [1, 2].filter(rd => Q.some((q, i) => q.round === rd && RS[qks[i]]));
+  const head = ['學號', '暱稱', '總分', '答對題數', '名次', '學號重複', '第一堂作答題數', '第二堂作答題數', '出席（已開題之堂次各至少作答1題）',
+    ...qks.flatMap((k, i) => [`第${i + 1}題作答`, `第${i + 1}題得分`])];
   const uids = new Set([...Object.keys(I), ...Object.keys(players), ...Object.keys(scores)]);
   const rows = [...uids].map(u => {
     const s = scores[u] || { total: 0, correct: 0, rank: '' }, sid = (I[u] || {}).sid || '';
-    return [sid, nick(u), s.total, s.correct, s.rank, sidCount[sid] > 1 ? '是' : '',
+    return [sid, nick(u), s.total, s.correct, s.rank, sidCount[sid] > 1 ? '是' : '', nAns(u, 1), nAns(u, 2),
+      opened.length ? (opened.every(rd => nAns(u, rd) > 0) ? '是' : '否') : '',
       ...qks.flatMap(k => { const r = (RS[k] || {})[u]; return r ? [r.c.split(',').map(c => 'ABCD'[c - 1]).join(''), r.pts] : ['', '']; })];
   }).sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   return '\ufeff' + [head, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\r\n');
