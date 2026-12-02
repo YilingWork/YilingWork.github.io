@@ -293,7 +293,7 @@ const canEditSched = () => !S.viewAs;   // 2026-10-22: every signed-in RA can ed
 const teamTag = (l) => (/^ID\b/.test(l) ? "tm tm-id" : /^VI\b/.test(l) ? "tm tm-vi" : "tm");
 const teamCode = (team) => (team === "Indonesian" ? "ID: " : team === "Vietnamese" ? "VI: " : "");
 const lineIs = (l, short) => { const r = l.replace(/^(ID|VI)\b\s*:?\s*/i, "").trim().toLowerCase(), k = short.toLowerCase(); return r === k || r.startsWith(k + " "); };
-const schedWeeks = () => S.schedules || (S.schedule ? [S.schedule] : []);   // 2026-10-29: this week + next week, one sheet tab each
+const schedWeeks = () => S.schedules || (S.schedule ? [S.schedule] : []);   // one sheet tab per week, from this week on
 function schedSection() {
   const ws = schedWeeks();
   return `<div class="cardhead"><h2>${t("Shift schedule", "班表")}</h2></div>
@@ -313,7 +313,8 @@ function schedHtml(s, wi) {
     return `<td class="edit">${ls.map((l) => `<span class="${teamTag(l)}">${esc(l)}${own && !lineIs(l, own) ? "" : `<button class="x" title="${t("Remove", "移除")}" data-sdel="${wi},${ri},${ci}" data-line="${esc(l)}">×</button>`}</span>`).join("")}
       ${avail.length ? `<select class="sadd" data-sadd="${wi},${ri},${ci}"><option value="">＋ ${t("Add", "新增")}</option>${avail.map((p) => `<option value="${esc(p.short)}">${teamCode(p.team)}${esc(p.short)}</option>`).join("")}</select>` : ""}</td>`;
   };
-  const when = s.start ? (s.start === mondayOf(S.today) ? t("This week", "本週") : t("Next week", "下週")) : "";
+  const ahead = s.start ? Math.round((Date.parse(s.start) - Date.parse(mondayOf(S.today))) / (7 * 864e5)) : -1;
+  const when = ahead === 0 ? t("This week", "本週") : ahead === 1 ? t("Next week", "下週") : "";   // later weeks: the title already shows the dates
   const title = (s.title || "").replace(/^.*?—\s*/, "");   // drop the "e-PI … Teams —" prefix
   const editBtn = canEditSched() ? `<button class="btn sm ${SCHED_EDIT ? "pri" : ""}" data-sedit="1">${SCHED_EDIT ? t("Done", "完成") : t("Edit", "編輯")}</button>` : "";
   const copyBtn = canEditSched() && wi > 0 && S.me.short ? `<button class="btn sm" data-scopy="${wi}" title="${t("Adds your shifts from this week to this schedule; shifts already there are kept.", "把你本週的班加進這張班表；已有的保留。")}">${t("Copy my shifts from this week", "複製我本週的班")}</button>` : "";
@@ -324,9 +325,10 @@ function schedHtml(s, wi) {
 }
 function schedFoot(ws) {
   const s = ws[0];
+  const md = (ymd) => ymd.slice(5).replace("-", "/");
   return `${SCHED_EDIT ? `<p class="sub" style="margin-top:6px">${t("Changes are saved immediately and shown to everyone. Each change is recorded with your name.", "修改會立即儲存並顯示給所有人；每次修改都會記錄修改者。")}</p>` : ""}
     <p class="sub" style="margin-top:6px">${S.me.role === "RA" ? t("Your shifts are highlighted. Press Edit to add or remove your own name.", "標色的是你的班。按「編輯」可新增或移除自己的名字（只能改自己的）。") : t("Your shifts are highlighted. Press Edit to add or remove anyone, including yourself.", "標色的是你的班。按「編輯」可新增或移除任何人的名字，包括自己。")}
-    ${t("Next week's schedule appears automatically; please fill in your shifts for next week during this week.", "下週班表會自動出現，請在本週內填好下週的班。")}</p>
+    ${t(`Schedules are open through the week of ${md(ws[ws.length - 1].start)}; please fill in next week's shifts during this week at the latest.`, `班表已開放到 ${md(ws[ws.length - 1].start)} 那一週，可先排後面幾週；下週的班最晚請在本週內填好。`)}</p>
     ${s.notes.concat(s.after).filter((n) => !/^https?:|RA portal|^Shifts per person/i.test(n)).map((n) => `<p class="sub">${esc(n)}</p>`).join("")}`;
 }
 const mondayOf = (ymd) => { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
