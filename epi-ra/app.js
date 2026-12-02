@@ -294,10 +294,12 @@ const teamTag = (l) => (/^ID\b/.test(l) ? "tm tm-id" : /^VI\b/.test(l) ? "tm tm-
 const teamCode = (team) => (team === "Indonesian" ? "ID: " : team === "Vietnamese" ? "VI: " : "");
 const lineIs = (l, short) => { const r = l.replace(/^(ID|VI)\b\s*:?\s*/i, "").trim().toLowerCase(), k = short.toLowerCase(); return r === k || r.startsWith(k + " "); };
 const schedWeeks = () => S.schedules || (S.schedule ? [S.schedule] : []);   // one sheet tab per week, from this week on
+const shortDate = (ymd) => ymd.slice(5).replace("-", "/");
+const collectionOver = () => !!S.until && mondayOf(S.today) > mondayOf(S.until);   // S.until = last day of collection (Config.gs SCHEDULE_UNTIL)
 function schedSection() {
   const ws = schedWeeks();
   return `<div class="cardhead"><h2>${t("Shift schedule", "班表")}</h2></div>
-    ${ws.length ? ws.map((w, i) => schedHtml(w, i)).join("") : `<p class="empty">${t("The schedule is not available.", "目前無法顯示班表。")}</p>`}
+    ${ws.length ? ws.map((w, i) => schedHtml(w, i)).join("") : `<p class="empty">${collectionOver() ? t(`Foreign-language data collection ended on ${shortDate(S.until)}.`, `外文版收案已於 ${shortDate(S.until)} 結束。`) : t("The schedule is not available.", "目前無法顯示班表。")}</p>`}
     ${ws.length ? schedFoot(ws) : ""}`;
 }
 function schedHtml(s, wi) {
@@ -325,10 +327,13 @@ function schedHtml(s, wi) {
 }
 function schedFoot(ws) {
   const s = ws[0];
-  const md = (ymd) => ymd.slice(5).replace("-", "/");
+  const end = S.until ? shortDate(S.until) : "";
+  const note = !end ? "" : ws.length > 1
+    ? t(`Data collection ends on ${end}. Schedules are open until then; please fill in next week's shifts during this week at the latest.`, `外文版收案到 ${end} 結束，班表已開放到當週，可先排後面幾週；下週的班最晚請在本週內填好。`)
+    : t(`This is the last week: data collection ends on ${end}.`, `這是最後一週，外文版收案到 ${end} 結束。`);
   return `${SCHED_EDIT ? `<p class="sub" style="margin-top:6px">${t("Changes are saved immediately and shown to everyone. Each change is recorded with your name.", "修改會立即儲存並顯示給所有人；每次修改都會記錄修改者。")}</p>` : ""}
     <p class="sub" style="margin-top:6px">${S.me.role === "RA" ? t("Your shifts are highlighted. Press Edit to add or remove your own name.", "標色的是你的班。按「編輯」可新增或移除自己的名字（只能改自己的）。") : t("Your shifts are highlighted. Press Edit to add or remove anyone, including yourself.", "標色的是你的班。按「編輯」可新增或移除任何人的名字，包括自己。")}
-    ${t(`Schedules are open through the week of ${md(ws[ws.length - 1].start)}; please fill in next week's shifts during this week at the latest.`, `班表已開放到 ${md(ws[ws.length - 1].start)} 那一週，可先排後面幾週；下週的班最晚請在本週內填好。`)}</p>
+    ${note}</p>
     ${s.notes.concat(s.after).filter((n) => !/^https?:|RA portal|^Shifts per person/i.test(n)).map((n) => `<p class="sub">${esc(n)}</p>`).join("")}`;
 }
 const mondayOf = (ymd) => { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
