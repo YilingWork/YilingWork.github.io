@@ -97,21 +97,27 @@ img{max-width:100%;display:block}
 @media(max-width:860px){.nav-links{display:none}}
 
 /* HERO */
-.hero{padding:74px 0 30px}
+.hero{padding:86px 0 0;background:#0E4D45;color:var(--ink);
+  --ink:#F4F1E8; --ink-soft:#DCE8E3; --muted:#B4CBC3; --faint:#A3BEB5;
+  --line:rgba(244,241,232,.22); --line-soft:rgba(244,241,232,.12);
+  --brand:#A8E0D4; --brand-2:#A8E0D4; --gold:#E6C072; --gold-2:#EFD08F;
+  --surface:#13574E; --surface-2:#13574E}
+:root[data-theme="dark"] .hero{background:#0F302B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero{background:#0F302B}}
 .hero-grid{display:grid;grid-template-columns:1.35fr .9fr;gap:52px;align-items:center}
 .hero-eyebrow{display:flex;align-items:center;gap:11px;margin-bottom:20px;flex-wrap:wrap}
 .hero-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
 .role-line{font-family:var(--font-body);font-size:clamp(15.5px,1.7vw,18px);font-weight:600;
   color:var(--brand);letter-spacing:.005em;line-height:1.4}
-.hero h1{font-size:clamp(38px,6vw,60px);letter-spacing:-.01em}
-.hero h1 .en-name{display:block;font-size:.5em;font-weight:500;color:var(--muted);letter-spacing:.02em;margin-top:6px}
-.formula{margin:26px 0 8px;font-family:var(--font-display);font-size:clamp(21px,3.1vw,30px);line-height:1.3;
+.hero h1{font-size:clamp(46px,8vw,92px);letter-spacing:-.015em;line-height:1.05}
+.hero h1 .en-name{display:block;font-size:.34em;font-weight:500;color:var(--muted);letter-spacing:.02em;margin-top:6px}
+.formula{margin:30px 0 8px;font-family:var(--font-display);font-size:clamp(22px,3.1vw,34px);line-height:1.3;
   color:var(--ink);font-weight:600}
 .formula .x{color:var(--gold);font-style:italic;padding:0 .18em;font-weight:500}
 .lede{font-size:19px;color:var(--ink-soft);max-width:46ch;margin:16px 0 0}
-.hero-portrait{position:relative;max-width:50%}
-.hero-portrait .frame{border-radius:18px;overflow:hidden;box-shadow:var(--shadow-lift);
-  border:1px solid var(--line);background:var(--surface);aspect-ratio:3/3.6}
+.hero-portrait{position:relative;max-width:50%;justify-self:end}
+.hero-portrait .frame{border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.55);
+  border:1px solid rgba(230,192,114,.55);background:var(--surface);aspect-ratio:3/3.6}
 .hero-portrait .frame img{width:100%;height:100%;object-fit:cover}
 .hero-portrait .tag{position:absolute;left:-14px;bottom:22px;background:var(--surface-2);border:1px solid var(--line);
   box-shadow:var(--shadow);border-radius:11px;padding:9px 14px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center}
@@ -119,7 +125,7 @@ img{max-width:100%;display:block}
 @media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:34px}.hero-portrait{max-width:320px}}
 
 /* LEDGER */
-.ledger{margin-top:52px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+.ledger{margin-top:64px;border-top:1px solid var(--line);border-bottom:0;
   display:grid;grid-template-columns:repeat(7,1fr)}
 .ledger .cell{padding:22px 13px;border-right:1px solid var(--line-soft)}
 .ledger .cell:last-child{border-right:0}
@@ -127,7 +133,7 @@ img{max-width:100%;display:block}
 .ledger a.cell:hover,.ledger a.cell:focus-visible{background:color-mix(in srgb,var(--brand) 7%,transparent)}
 .ledger a.cell:hover .l{color:var(--brand)}
 .anchor{scroll-margin-top:80px}
-.ledger .n{font-family:var(--font-display);font-size:31px;font-weight:600;color:var(--brand);line-height:1;display:flex;align-items:baseline;gap:2px}
+.ledger .n{font-family:var(--font-display);font-size:34px;font-weight:600;color:var(--brand);line-height:1;display:flex;align-items:baseline;gap:2px}
 .ledger .n .u{font-size:14px;color:var(--gold);font-weight:600}
 .ledger .l{margin-top:8px;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.01em}
 @media(max-width:900px){.ledger{grid-template-columns:repeat(4,1fr)}
@@ -140,7 +146,7 @@ img{max-width:100%;display:block}
 /* SECTIONS */
 section{padding:66px 0;scroll-margin-top:70px}
 .sec-head{margin-bottom:34px}
-.sec-head h2{font-size:clamp(27px,3.6vw,36px);margin-top:8px;letter-spacing:-.01em}
+.sec-head h2{font-size:clamp(30px,4vw,42px);margin-top:0;letter-spacing:-.01em}
 .sec-head .sub{color:var(--muted);margin-top:10px;max-width:60ch}
 .band{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 
@@ -437,7 +443,6 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);f
 <!-- ABOUT -->
 <section id="about"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="kicker">About · 學經歷</span>
     <h2><span class="zh">從產業第一線，到政策研究現場</span><span class="en">From the industry frontline to the policy research floor</span></h2>
   </div>
   <div class="about-grid">
@@ -477,7 +482,6 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);f
 <!-- RESEARCH -->
 <section id="research" class="band"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="kicker">Research · 研究</span>
     <h2><span class="zh">研究興趣與著作</span><span class="en">Research interests & works</span></h2>
     <p class="sub"><span class="zh">聚焦藥品政策、醫療科技評估與病人賦權，以真實世界資料為健保決策提供實證。</span><span class="en">Focused on pharmaceutical policy, HTA, and patient empowerment — grounding reimbursement decisions in real-world evidence.</span></p>
   </div>
@@ -536,7 +540,6 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);f
 <!-- TALKS -->
 <section id="talks"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="kicker">Talks · 演講</span>
     <h2><span class="zh">受邀演講</span><span class="en">Invited Talks</span></h2>
     <p class="sub"><span class="zh">從國際法規趨勢到健保給付與高齡整合照護，走進學會、大學與產業現場。</span><span class="en">From international regulatory trends to reimbursement and integrated elderly care — in societies, universities, and industry.</span></p>
   </div>
@@ -566,7 +569,6 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);f
 <!-- TEACHING -->
 <section id="teaching"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="kicker">Teaching · 教學與指導</span>
     <h2><span class="zh">教學與指導學生</span><span class="en">Teaching & Student Mentoring</span></h2>
   </div>
   <div class="teach-grid">
@@ -633,7 +635,6 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);f
 <!-- CREDENTIALS -->
 <section id="credentials" class="band"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="kicker">Credentials · 專業證照</span>
     <h2><span class="zh">專業證照</span><span class="en">Professional Certifications</span></h2>
   </div>
   <div class="cert-group reveal">
@@ -657,7 +658,6 @@ footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--muted);f
 <!-- CONTACT -->
 <section id="contact"><div class="wrap">
   <div class="sec-head reveal">
-    <span class="kicker">Contact · 聯絡</span>
     <h2><span class="zh">聯絡方式</span><span class="en">Get in touch</span></h2>
   </div>
   <div class="contact-grid">
