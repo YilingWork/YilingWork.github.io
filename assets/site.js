@@ -6,6 +6,7 @@
   document.getElementById('langBtn').addEventListener('click',function(){
     var l=app.getAttribute('data-lang')==='zh'?'en':'zh';
     app.setAttribute('data-lang',l); document.documentElement.lang=l==='zh'?'zh-Hant':'en'; save('lang',l);
+    Array.prototype.forEach.call(document.querySelectorAll('.intro-video'),function(v){v.pause();});   // 切換語言時停止影片
   });
   // theme
   var root=document.documentElement;
@@ -70,9 +71,11 @@
 
   // ===== 形象影片：播放時隱藏導覽人像，避免遮住畫面 =====
   (function(){
-    var v=document.querySelector('.intro-video'), g=document.getElementById('guide'); if(!v||!g) return;
-    v.addEventListener('play',function(){g.style.display='none';});
-    ['pause','ended'].forEach(function(n){v.addEventListener(n,function(){g.style.display='';});});
+    var g=document.getElementById('guide'); if(!g) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.intro-video'),function(v){
+      v.addEventListener('play',function(){g.style.display='none';});
+      ['pause','ended'].forEach(function(n){v.addEventListener(n,function(){g.style.display='';});});
+    });
   })();
 
   // ===== avatar 導覽層 =====
