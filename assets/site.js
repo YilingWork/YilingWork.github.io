@@ -68,6 +68,13 @@
     });
   })();
 
+  // ===== 形象影片：播放時隱藏導覽人像，避免遮住畫面 =====
+  (function(){
+    var v=document.querySelector('.intro-video'), g=document.getElementById('guide'); if(!v||!g) return;
+    v.addEventListener('play',function(){g.style.display='none';});
+    ['pause','ended'].forEach(function(n){v.addEventListener(n,function(){g.style.display='';});});
+  })();
+
   // ===== avatar 導覽層 =====
   (function(){
     var g=document.getElementById('guide'); if(!g) return;
