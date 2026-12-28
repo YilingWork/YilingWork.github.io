@@ -12,17 +12,17 @@
 ## 內容
 ```
 site/
-├── index.html      ← 完整獨立網頁（頭像等圖片已內嵌，可離線開啟）
-└── slides/         ← 5 份演講簡報 PDF（演講區塊的「📊 簡報」按鈕連到這裡）
-    ├── 2025-03-28-raps-2024-congress.pdf
-    ├── 2025-07-26-raps-2024-global-trends.pdf
-    ├── 2025-08-08-elderly-integrated-care.pdf
-    ├── 2025-11-23-pediatric-orphan-gene-therapy.pdf
-    └── 2026-04-24-us-eu-ai-regulatory.pdf
+├── index.html            ← 首頁：簡介、數字列、關於、證照、聯絡
+├── research/index.html   ← 研究：期刊論文、國際研討會、研究計畫、研究資源（頁籤）
+├── talks/index.html      ← 演講：最近 8 場，其餘收合
+├── teaching/index.html   ← 教學：開設課程、研究室成員、指導學生
+├── assets/               ← 四頁共用的 site.css、site.js 與圖片
+└── slides/               ← 演講簡報
 ```
 
 ## 本機預覽
-直接用瀏覽器打開 `index.html` 即可（雙擊或拖進瀏覽器）。
+在本資料夾執行 `python3 -m http.server 8792 --bind 127.0.0.1`，瀏覽器開啟 http://127.0.0.1:8792/ 。
+（直接雙擊 HTML 時，分頁連結會開成資料夾清單。）
 
 ## 部署到 GitHub Pages（步驟）
 
@@ -45,10 +45,9 @@ site/
 > 💡 若用 `yilingtsai.github.io` 這種 repo 名，網址最短、最像個人官網。
 
 ## 更新內容
-- 改文字／新增演講：直接編輯 `index.html` 對應段落，重新 push 即可。
-- 新增簡報：把 PDF 放進 `slides/`，在對應演講的 `📊 簡報` 連結指到新檔名。
-- 換頭像：圖片是內嵌 base64；要換的話請 AI 重新產生 `index.html`。
-
-## 待辦（來自資料蒐集清單）
-- ⚠️ 指導學生的**碩士論文英文題目**待你校正後更新。
-- 之後簡報累積更多，再另開獨立「簡報庫」頁面。
+- 四個 HTML 就是正本，直接編輯對應頁面，沒有 build 流程。
+- 新增演講：在 `talks/index.html` 清單最上方加入，並把第 9 場移入 `#talkMore`；簡報放 `slides/`，連結寫 `../slides/檔名`。同時更新首頁數字列。
+- 新增著作或計畫：編輯 `research/index.html`，同時更新頁籤、標題與首頁數字列的筆數。
+- 選單、頁尾、導覽人像在四頁各有一份，修改時四頁都要改。
+- 換圖片：直接替換 `assets/img/` 的檔案。
+- 發布前執行 `python3 ../check_site.py`，檢查四頁一致、連結與筆數。
